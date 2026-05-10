@@ -1,10 +1,13 @@
 # Mezzanine
 
+[![tests](https://github.com/NewProv/Mezzanine/actions/workflows/test.yml/badge.svg)](https://github.com/NewProv/Mezzanine/actions/workflows/test.yml)
+[![license](https://img.shields.io/github/license/NewProv/Mezzanine)](LICENSE)
+
 > A level above the floor that gives you a clear view of everything below.
 
 Mezzanine is a read-only, cross-platform inventory of every AI/LLM artifact on your machine: local models, AI-aware CLIs, IDE/agent configurations, MCP servers, SDK installs in your projects, API-key presence, GPU + CUDA stack. Think of it as WizTree, but for your AI tooling.
 
-**Status**: v0.1 in active design. Single static Go binary per OS when complete.
+**Status**: v0.1 — static-view scope complete. Single static Go binary per OS.
 
 ## Goals
 
