@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mezzanine — {{.Report.Host.OS}}/{{.Report.Host.Arch}}</title>
+<style>
+  :root {
+    --bg: #0f1419;
+    --surface: #1a1f2e;
+    --surface-2: #232936;
+    --border: #2d3748;
+    --text: #e6e9ef;
+    --muted: #8a93a3;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    font-size: 14px; line-height: 1.5;
+    padding: 24px; max-width: 1400px; margin: 0 auto;
+  }
+  header { border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 24px; }
+  h1 { font-size: 28px; font-weight: 600; letter-spacing: -0.02em; }
+  .tagline { color: var(--muted); margin-top: 4px; font-size: 13px; }
+  h2 { font-size: 18px; font-weight: 600; margin: 32px 0 12px; }
+  h2 .count { color: var(--muted); font-weight: 400; font-size: 14px; margin-left: 8px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 8px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px; }
+  .card .num { font-size: 24px; font-weight: 600; }
+  .card .lbl { color: var(--muted); font-size: 11px; margin-top: 2px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .treemap { width: 100%; height: 360px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; display: block; }
+  .treemap rect { stroke: var(--bg); stroke-width: 1; }
+  .treemap text { fill: rgba(0,0,0,0.85); font-family: -apple-system, system-ui, sans-serif; font-size: 11px; pointer-events: none; }
+  .treemap text.sub { fill: rgba(0,0,0,0.65); font-size: 10px; }
+  table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--border); font-size: 13px; vertical-align: top; }
+  th { background: var(--surface-2); color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; font-size: 11px; }
+  tbody tr:last-child td { border-bottom: none; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td.path { color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; word-break: break-all; }
+  .swatch { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+  .chip { display: inline-block; padding: 2px 8px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); font-size: 11px; color: var(--muted); margin-right: 4px; }
+  .empty { color: var(--muted); font-style: italic; padding: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+  .pkg-list { color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; margin: 12px 0; font-size: 12px; color: var(--muted); }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  footer { color: var(--muted); font-size: 12px; margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--border); }
+  .redaction-note { color: var(--muted); font-size: 12px; margin-top: 8px; }
+  .redaction-note code { background: var(--surface-2); padding: 2px 6px; border-radius: 3px; font-size: 11px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Mezzanine</h1>
+  <div class="tagline">AI Stack Inventory · {{.Report.Host.OS}}/{{.Report.Host.Arch}} · scanned {{.ScannedAt}} · {{.Report.DurationMS}} ms · v{{.Version}}</div>
+</header>
+
+<section class="cards">
+  <div class="card"><div class="num">{{.Summary.ModelsTotalFmt}}</div><div class="lbl">models on disk</div></div>
+  <div class="card"><div class="num">{{.Summary.ModelsCount}}</div><div class="lbl">model files</div></div>
+  <div class="card"><div class="num">{{.Summary.CLIsCount}}</div><div class="lbl">AI CLIs</div></div>
+  <div class="card"><div class="num">{{.Summary.AgentsCount}}</div><div class="lbl">agents</div></div>
+  <div class="card"><div class="num">{{.Summary.MCPCount}}</div><div class="lbl">MCP servers</div></div>
+  <div class="card"><div class="num">{{.Summary.ProjectsCount}}</div><div class="lbl">projects w/ AI</div></div>
+  <div class="card"><div class="num">{{.Summary.KeysCount}}</div><div class="lbl">API keys in env</div></div>
+</section>
+
+<h2>Models <span class="count">{{.Summary.ModelsCount}} files · {{.Summary.ModelsTotalFmt}}</span></h2>
+{{if .Treemap}}
+<svg class="treemap" viewBox="0 0 1400 360" preserveAspectRatio="none">
+  {{range .Treemap}}
+  <g>
+    <title>{{.Tooltip}}</title>
+    <rect x="{{.X}}" y="{{.Y}}" width="{{.W}}" height="{{.H}}" fill="{{.Color}}" />
+    {{if .ShowLabel}}<text x="{{.LabelX}}" y="{{.LabelY}}">{{.Name}}</text>{{end}}
+    {{if .ShowSubLabel}}<text x="{{.LabelX}}" y="{{.SubLabelY}}" class="sub">{{.SizeFmt}}</text>{{end}}
+  </g>
+  {{end}}
+</svg>
+<div class="legend">
+  {{range .Legend}}<div class="legend-item"><span class="swatch" style="background:{{.Color}}"></span>{{.Host}} ({{.SizeFmt}})</div>{{end}}
+</div>
+{{else}}<p class="empty">No models found in any host.</p>{{end}}
+
+{{if .Models}}
+<table>
+  <thead><tr><th>Model</th><th>Host</th><th class="num">Size</th><th>Path</th></tr></thead>
+  <tbody>
+  {{range .Models}}
+    <tr>
+      <td><span class="swatch" style="background:{{.Color}}"></span>{{.Name}}</td>
+      <td>{{.Host}}</td>
+      <td class="num">{{.SizeFmt}}</td>
+      <td class="path">{{.Path}}</td>
+    </tr>
+  {{end}}
+  </tbody>
+</table>
+{{end}}
+
+<h2>CLIs <span class="count">{{.Summary.CLIsCount}}</span></h2>
+{{if .CLIs}}
+<table>
+  <thead><tr><th>Binary</th><th>Project</th><th>Version</th><th>Path</th></tr></thead>
+  <tbody>{{range .CLIs}}<tr><td>{{.Name}}</td><td>{{.Project}}</td><td class="path">{{.Version}}</td><td class="path">{{.Path}}</td></tr>{{end}}</tbody>
+</table>
+{{else}}<p class="empty">No AI CLIs detected on PATH.</p>{{end}}
+
+<h2>Agents &amp; IDEs <span class="count">{{.Summary.AgentsCount}}</span></h2>
+{{if .Agents}}
+<table>
+  <thead><tr><th>Agent</th><th>Path</th><th>Notes</th></tr></thead>
+  <tbody>{{range .Agents}}<tr><td>{{.Name}}</td><td class="path">{{.Path}}</td><td class="path">{{.Notes}}</td></tr>{{end}}</tbody>
+</table>
+{{else}}<p class="empty">No AI IDE / agent configurations detected.</p>{{end}}
+
+<h2>MCP servers <span class="count">{{.Summary.MCPCount}} unique</span></h2>
+{{if .MCP}}
+<table>
+  <thead><tr><th>Server</th><th>Transport</th><th>Configured in</th></tr></thead>
+  <tbody>{{range .MCP}}<tr><td>{{.Name}}</td><td>{{.Transport}}</td><td>{{range .Clients}}<span class="chip">{{.}}</span>{{end}}</td></tr>{{end}}</tbody>
+</table>
+{{else}}<p class="empty">No MCP servers configured across detected clients.</p>{{end}}
+
+<h2>Projects with AI SDKs <span class="count">{{.Summary.ProjectsCount}}</span></h2>
+{{if .Projects}}
+<table>
+  <thead><tr><th>Project</th><th>Lang</th><th>Manifest</th><th>AI packages</th><th>Path</th></tr></thead>
+  <tbody>{{range .Projects}}<tr><td>{{.Name}}</td><td>{{.Lang}}</td><td class="path">{{.Manifest}}</td><td class="pkg-list">{{range $i, $p := .Packages}}{{if $i}}, {{end}}{{$p}}{{end}}</td><td class="path">{{.Path}}</td></tr>{{end}}</tbody>
+</table>
+{{else}}<p class="empty">No projects with detected AI SDKs in scanned roots.</p>{{end}}
+
+<h2>Hardware</h2>
+{{if .Hardware}}
+<table>
+  <thead><tr><th>Kind</th><th>Name</th><th>Details</th></tr></thead>
+  <tbody>{{range .Hardware}}<tr><td>{{.Kind}}</td><td>{{.Name}}</td><td class="path">{{.Details}}</td></tr>{{end}}</tbody>
+</table>
+{{else}}<p class="empty">No hardware information collected.</p>{{end}}
+
+<h2>API keys in environment <span class="count">{{.Summary.KeysCount}}</span></h2>
+{{if .Keys}}
+<table>
+  <thead><tr><th>Variable name</th><th>Source</th></tr></thead>
+  <tbody>{{range .Keys}}<tr><td>{{.Name}}</td><td>{{.Source}}</td></tr>{{end}}</tbody>
+</table>
+<p class="redaction-note">Names only — values are never read or stored. Redaction is enforced by an automated test in <code>internal/detectors/keys/keys_test.go</code>.</p>
+{{else}}<p class="empty">No recognized AI API keys found in environment.</p>{{end}}
+
+{{if .NoOpDetectors}}
+<h2>Detectors with nothing to report</h2>
+<p class="pkg-list">{{range $i, $d := .NoOpDetectors}}{{if $i}} · {{end}}{{$d}}{{end}}</p>
+{{end}}
+
+{{if .Diagnostics}}
+<h2>Diagnostics</h2>
+<table><tbody>{{range .Diagnostics}}<tr><td>{{.Detector}}</td><td class="path">{{.Message}}</td></tr>{{end}}</tbody></table>
+{{end}}
+
+<footer>
+  Mezzanine v{{.Version}} · schema {{.Report.SchemaVersion}} · MIT licensed · single-binary scan, no telemetry, no network beyond localhost
+</footer>
+
+</body>
+</html>

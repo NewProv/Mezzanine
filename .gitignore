@@ -1,0 +1,26 @@
+# Binaries — anchored to repo root so cmd/mezzanine/ (source) isn't excluded
+/mezzanine
+/mezzanine.exe
+/bin/
+/dist/
+
+# Go
+*.test
+*.out
+coverage.txt
+
+# Editor
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Reports produced by Mezzanine itself — these contain real per-user data:
+# absolute paths under the user's home, env-var NAMES (never values), etc.
+# Treat as personal output, never commit.
+*.mezzanine.json
+*.mezzanine.html
+report.html
+report.json
+scan.json
+scan.html
