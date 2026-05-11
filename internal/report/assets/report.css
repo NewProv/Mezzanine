@@ -1,0 +1,211 @@
+/* ───── Palette ───────────────────────────────────────────── */
+:root {
+  --bg: #0c1015;
+  --surface: #161b25;
+  --surface-2: #1d2433;
+  --surface-3: #283142;
+  --border: #232b3c;
+  --border-strong: #324158;
+  --text: #e6e9ef;
+  --muted: #8590a3;
+  --accent: #5dd2c8;
+  --accent-2: #ffd54a;
+  --row-hover: #1f2837;
+  --tile-stroke: #0c1015;
+  --link: #7dd3fc;
+}
+:root[data-theme="light"] {
+  --bg: #f7f8fa;
+  --surface: #ffffff;
+  --surface-2: #f0f2f5;
+  --surface-3: #e4e8ee;
+  --border: #d8dce4;
+  --border-strong: #b8c0cd;
+  --text: #1a1d24;
+  --muted: #5b6473;
+  --accent: #0e8a80;
+  --accent-2: #b88600;
+  --row-hover: #eef1f6;
+  --tile-stroke: #ffffff;
+  --link: #0369a1;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  background: var(--bg); color: var(--text);
+  font: 12px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  font-feature-settings: "ss01", "cv01";
+}
+
+/* ───── Topbar ────────────────────────────────────────────── */
+.topbar {
+  display: flex; align-items: center; gap: 12px;
+  padding: 6px 14px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 10;
+}
+.brand { font-size: 14px; font-weight: 700; letter-spacing: -0.01em; }
+.meta { color: var(--muted); font-size: 11px; flex: 1; }
+.search {
+  flex: 0 0 320px; background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: 4px; padding: 3px 8px; color: var(--text); font: inherit; font-size: 11px;
+}
+.search:focus { outline: 1px solid var(--accent); border-color: var(--accent); }
+.theme-toggle {
+  background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+  border-radius: 4px; padding: 3px 9px; cursor: pointer; font: inherit; font-size: 11px;
+}
+.theme-toggle:hover { background: var(--row-hover); }
+
+main { padding: 12px 14px 24px; max-width: 1600px; margin: 0 auto; }
+
+/* ───── Stat strip ────────────────────────────────────────── */
+.stat-strip {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 6px; margin-bottom: 14px;
+}
+.stat {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 4px;
+  padding: 6px 10px; display: flex; flex-direction: column; gap: 0;
+}
+.stat .num { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.stat .lbl { color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; }
+
+/* ───── Section ───────────────────────────────────────────── */
+.section { margin-bottom: 18px; }
+.section-head {
+  display: flex; justify-content: space-between; align-items: baseline;
+  font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--text); margin: 0 0 6px 2px;
+  padding-bottom: 4px; border-bottom: 1px solid var(--border);
+}
+.section-head .muted { font-size: 11px; font-weight: 400; }
+.muted { color: var(--muted); }
+
+/* ───── Grid + Cards ──────────────────────────────────────── */
+.grid {
+  display: grid; gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+}
+.models-grid {
+  grid-template-columns: minmax(380px, 2fr) minmax(260px, 1fr) minmax(260px, 1fr);
+}
+.tooling-grid {
+  grid-template-columns: minmax(260px, 1fr) minmax(280px, 1fr) minmax(280px, 1fr);
+}
+.hardware-grid {
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+}
+
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 4px;
+  padding: 8px 10px;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.card-head {
+  font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted);
+  font-weight: 600;
+  padding-bottom: 4px; border-bottom: 1px solid var(--border);
+}
+
+.empty-msg { color: var(--muted); font-style: italic; padding: 8px 2px; font-size: 11px; }
+
+/* ───── Treemap ──────────────────────────────────────────── */
+.treemap-card { padding-bottom: 4px; }
+.treemap-card svg { width: 100%; height: 320px; display: block; }
+.treemap-card rect { stroke: var(--tile-stroke); stroke-width: 1; cursor: default; }
+.treemap-card rect:hover { stroke-width: 2; opacity: 0.92; }
+.treemap-card text { fill: rgba(0,0,0,0.85); font-family: inherit; font-size: 11px; font-weight: 600; pointer-events: none; }
+.treemap-card text.sub { fill: rgba(0,0,0,0.6); font-size: 10px; font-weight: 400; }
+
+/* ───── Row lists ────────────────────────────────────────── */
+.rows { list-style: none; display: flex; flex-direction: column; }
+.rows .row {
+  display: flex; align-items: center; gap: 6px;
+  padding: 2px 0; font-size: 12px;
+}
+.rows .row.empty { opacity: 0.55; }
+.rows .row .dot { display: inline-block; width: 7px; height: 7px; border-radius: 2px; flex-shrink: 0; }
+.rows .row .row-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rows .row .row-aux { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 11px; flex-shrink: 0; }
+.rows-sub { list-style: none; padding-left: 14px; margin-top: 2px; border-left: 1px solid var(--border); }
+.rows-sub .row { font-size: 11px; color: var(--muted); }
+.rows-sub .row-name { color: var(--text); }
+.rows.keys .row { padding: 3px 0; }
+.rows.keys .row-name { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; }
+
+/* ───── Install blocks (diffusion) ───────────────────────── */
+.install-block { padding: 6px 0; border-top: 1px solid var(--border); }
+.install-block:first-child { border-top: none; padding-top: 0; }
+.install-head { display: flex; justify-content: space-between; align-items: baseline; }
+.install-name { font-weight: 600; font-size: 12px; }
+.install-size { color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.install-path { color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; margin: 1px 0 4px; word-break: break-all; }
+
+/* ───── Dense tables ─────────────────────────────────────── */
+table.dense { width: 100%; border-collapse: collapse; font-size: 11px; }
+table.dense th, table.dense td {
+  text-align: left; padding: 3px 6px; vertical-align: top;
+  border-bottom: 1px solid var(--border);
+}
+table.dense th {
+  color: var(--muted); text-transform: uppercase; font-weight: 500;
+  letter-spacing: 0.04em; font-size: 9px;
+  background: transparent;
+}
+table.dense tbody tr:last-child td { border-bottom: none; }
+table.dense tbody tr:hover { background: var(--row-hover); }
+table.dense td.ver { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; }
+table.dense td.path { color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; word-break: break-all; max-width: 300px; }
+table.dense .muted { color: var(--muted); font-size: 11px; }
+
+/* ───── Agent blocks ─────────────────────────────────────── */
+.agent-block { padding: 4px 0; border-top: 1px solid var(--border); }
+.agent-block:first-of-type { border-top: none; padding-top: 0; }
+.agent-name { font-weight: 600; font-size: 12px; }
+.kv { list-style: none; display: grid; grid-template-columns: max-content 1fr; gap: 1px 8px; font-size: 11px; margin-top: 2px; }
+.kv li { display: contents; }
+.kv .k { color: var(--muted); }
+.kv .v { color: var(--text); word-break: break-all; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; }
+
+/* ───── Project cards ────────────────────────────────────── */
+.project-card { gap: 4px; }
+.kv-inline { display: flex; gap: 12px; font-size: 11px; flex-wrap: wrap; }
+.kv-inline .k { color: var(--muted); margin-right: 4px; }
+.kv-inline .v { color: var(--text); margin-right: 8px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; }
+.packages { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 2px; }
+.chip {
+  display: inline-block; padding: 1px 6px; border-radius: 8px;
+  background: var(--surface-2); border: 1px solid var(--border); font-size: 10px;
+  color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.chip.pkg { color: var(--text); border-color: var(--border-strong); }
+
+/* ───── GPU card ─────────────────────────────────────────── */
+.gpu-card .card-head { font-size: 12px; text-transform: none; letter-spacing: 0; color: var(--text); font-weight: 600; }
+.vram { display: flex; flex-direction: column; gap: 3px; margin-top: 2px; }
+.vram-label { display: flex; justify-content: space-between; font-size: 11px; }
+.bar { width: 100%; height: 8px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 2px; overflow: hidden; }
+.bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+
+/* ───── Redaction note ───────────────────────────────────── */
+.redaction-note {
+  margin-top: 6px; padding: 6px 8px; background: var(--surface-2);
+  border-left: 2px solid var(--accent); border-radius: 2px;
+  font-size: 10px; color: var(--muted);
+}
+.redaction-note code { background: var(--surface-3); padding: 1px 4px; border-radius: 2px; font-size: 9px; }
+
+.noop-list { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: var(--muted); }
+
+/* ───── Search dimming ───────────────────────────────────── */
+.dim { opacity: 0.18; }
+
+footer { color: var(--muted); font-size: 10px; text-align: center; padding-top: 16px; }
+
+/* ───── Responsive ───────────────────────────────────────── */
+@media (max-width: 1000px) {
+  .models-grid, .tooling-grid { grid-template-columns: 1fr; }
+}

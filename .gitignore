@@ -24,3 +24,5 @@ report.html
 report.json
 scan.json
 scan.html
+mezzanine-*.html
+mezzanine-*.json
